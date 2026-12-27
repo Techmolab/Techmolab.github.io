@@ -185,6 +185,37 @@ h1 em {
   font-size: 13px;
   font-weight: 600;
 }
+.unit-filter {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+.unit-button {
+  height: 38px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 100px;
+  background: var(--white);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.unit-button.active {
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--white);
+}
+.unit-label {
+  align-self: flex-start;
+  margin-top: -5px;
+  color: #89958e;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
 .word-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
