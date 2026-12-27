@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="A searchable list of vocabulary synonyms." />
+    <title>Interchange 3C — Synonyms</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%231d3028'/%3E%3Ctext x='32' y='40' fill='%23f5f1e8' font-family='Arial' font-size='22' font-weight='700' text-anchor='middle'%3EI3%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Interchange 3C home">
+        <span class="brand-mark">I3</span>
+        <span class="brand-name">Interchange 3C</span>
+      </a>
+      <span class="unit-badge">Term 30 · Unit 9</span>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <p class="eyebrow">Vocabulary study</p>
+        <h1>Synonym<br /><em>directory</em></h1>
+        <p class="hero-copy">Search a word or browse the complete list below.</p>
+
+        <label class="search-box" for="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5"></circle>
+            <path d="m16 16 5 5"></path>
+          </svg>
+          <input id="search" type="search" placeholder="Search for a word..." autocomplete="off" />
+        </label>
+      </section>
+
+      <section class="word-section" aria-labelledby="word-heading">
+        <div class="section-heading">
+          <h2 id="word-heading">All words</h2>
+          <p id="word-count" aria-live="polite"></p>
+        </div>
+        <div class="word-grid" id="word-grid"></div>
+        <p class="empty-state" id="empty-state" hidden>No matching words found.</p>
+      </section>
+    </main>
+
+    <footer>
+      <p>Interchange 3C · Synonym study</p>
+      <a href="#top">Back to top ↑</a>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
