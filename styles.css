@@ -159,97 +159,81 @@ h1 em {
 .hero-art {
   position: relative;
   height: 370px;
+  perspective: 1000px;
 }
-.tree-sun {
+.orbital-ring {
   position: absolute;
-  width: 270px;
-  height: 270px;
-  right: 48px;
-  top: 28px;
+  border: 1px solid rgba(24,35,58,.12);
   border-radius: 50%;
-  background: #fff0b8;
-  box-shadow: 0 0 0 18px rgba(255, 215, 106, .14);
+  transform: rotate(-20deg);
 }
-.tree {
-  position: absolute;
-  z-index: 2;
-  width: 300px;
-  height: 330px;
-  right: 34px;
-  bottom: 0;
-}
-.tree-trunk {
-  position: absolute;
-  z-index: 2;
-  width: 54px;
-  height: 190px;
-  left: 123px;
-  bottom: 0;
-  border-radius: 28px 28px 8px 8px;
-  background: #9a6647;
-  box-shadow: inset 10px 0 rgba(112, 73, 49, .25);
-  clip-path: polygon(34% 0, 68% 0, 82% 100%, 14% 100%);
-}
-.tree-trunk::before,
-.tree-trunk::after {
-  content: "";
-  position: absolute;
-  width: 72px;
-  height: 18px;
-  border-radius: 100%;
-  border-top: 8px solid #80563d;
-  transform-origin: left center;
-}
-.tree-trunk::before { left: 22px; top: 70px; transform: rotate(-38deg); }
-.tree-trunk::after { right: 20px; top: 92px; transform: rotate(215deg); }
-.tree-crown {
+.ring-one { width: 330px; height: 330px; right: 30px; top: 20px; }
+.ring-two { width: 230px; height: 230px; right: 80px; top: 70px; }
+.glass-card {
   position: absolute;
   z-index: 3;
-  border-radius: 50%;
-  background: #76ad86;
-  box-shadow: inset -10px -12px rgba(54, 126, 91, .12);
+  border: 1px solid rgba(255,255,255,.78);
+  background: rgba(255,255,255,.82);
+  box-shadow: 0 24px 60px rgba(24,35,58,.14);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
-.crown-back { width: 220px; height: 220px; left: 40px; top: 18px; background: #93bda1; }
-.crown-left { width: 132px; height: 132px; left: 18px; top: 112px; }
-.crown-right { width: 155px; height: 155px; right: 0; top: 92px; background: #82b991; }
-.crown-center { width: 175px; height: 175px; left: 64px; top: 0; background: #a6caa9; }
-.tree-bloom {
-  position: absolute;
-  z-index: 5;
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  background: #fff7dc;
-  box-shadow: 0 0 0 5px rgba(255, 247, 220, .25);
+.card-primary {
+  width: 245px;
+  height: 260px;
+  right: 82px;
+  top: 48px;
+  padding: 22px;
+  border-radius: 22px;
+  transform: rotate(4deg);
 }
-.bloom-one { left: 82px; top: 70px; }
-.bloom-two { right: 70px; top: 115px; }
-.bloom-three { left: 58px; top: 155px; background: #ffd8cf; }
-.bloom-four { right: 38px; top: 54px; background: #ffd8cf; }
-.bloom-five { left: 145px; top: 38px; }
-.tree-ground {
+.card-top { display: flex; align-items: center; justify-content: space-between; }
+.card-primary .card-top span:first-child,
+.card-secondary span {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #61bd92;
+  box-shadow: 0 0 0 5px rgba(97,189,146,.12);
+}
+.card-primary > strong {
+  display: block;
+  margin-top: 55px;
+  color: var(--navy);
+  font-family: Georgia, serif;
+  font-size: 34px;
+  letter-spacing: -.04em;
+}
+.card-line { width: 100%; height: 1px; margin: 22px 0 14px; background: var(--line); }
+.card-primary p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+.card-secondary {
+  width: 145px;
+  height: 100px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px;
+  border-radius: 16px;
+}
+.card-secondary strong { color: var(--navy); font-family: Georgia, serif; font-size: 21px; }
+.card-find { left: 16px; bottom: 32px; background: rgba(255,215,106,.92); transform: rotate(-8deg); }
+.card-explore { right: 8px; bottom: 12px; background: rgba(255,216,207,.92); transform: rotate(7deg); }
+.floating-dot {
   position: absolute;
   z-index: 4;
-  width: 270px;
-  height: 28px;
-  right: 48px;
-  bottom: 6px;
   border-radius: 50%;
-  background: #dce8d4;
-  box-shadow: 18px 9px 0 #edf1df;
+  box-shadow: 0 8px 20px rgba(24,35,58,.12);
 }
-.floating-leaf {
-  position: absolute;
-  z-index: 6;
-  width: 24px;
-  height: 13px;
-  border-radius: 100% 0 100% 0;
-  background: #78a982;
-  transform: rotate(-28deg);
-}
-.leaf-one { right: 18px; top: 94px; }
-.leaf-two { right: 330px; top: 74px; transform: rotate(35deg); }
-.leaf-three { right: 300px; top: 210px; background: #ff7657; transform: rotate(-55deg); }
+.dot-one { width: 18px; height: 18px; left: 92px; top: 48px; background: var(--coral); }
+.dot-two { width: 12px; height: 12px; right: 38px; top: 72px; background: #61bd92; }
+.dot-three { width: 10px; height: 10px; right: 265px; bottom: 28px; background: var(--yellow); }
 
 .word-section {
   min-height: 400px;
@@ -367,8 +351,11 @@ footer a { color: var(--yellow); font-weight: 800; }
 
 @media (max-width: 980px) {
   .hero { grid-template-columns: 54% 46%; }
-  .tree-sun { width: 230px; height: 230px; right: 28px; }
-  .tree { right: 10px; transform: scale(.88); transform-origin: bottom center; }
+  .ring-one { width: 300px; height: 300px; right: 0; }
+  .ring-two { right: 50px; }
+  .card-primary { right: 34px; }
+  .card-find { left: 0; }
+  .card-explore { right: 0; }
   .word-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
@@ -382,12 +369,13 @@ footer a { color: var(--yellow); font-weight: 800; }
   .search-box { width: 100%; height: 60px; box-shadow: 6px 6px 0 var(--yellow); }
   .search-box kbd { display: none; }
   .hero-art { height: 310px; margin-top: 35px; }
-  .tree-sun { width: 220px; height: 220px; right: calc(50% - 110px); top: 28px; }
-  .tree { right: calc(50% - 150px); transform: scale(.86); transform-origin: bottom center; }
-  .tree-ground { right: calc(50% - 135px); }
-  .leaf-one { right: 16px; }
-  .leaf-two { right: auto; left: 8px; }
-  .leaf-three { right: auto; left: 35px; }
+  .ring-one { width: 270px; height: 270px; right: calc(50% - 135px); top: 20px; }
+  .ring-two { width: 190px; height: 190px; right: calc(50% - 95px); top: 60px; }
+  .card-primary { width: 210px; height: 220px; right: calc(50% - 105px); top: 45px; }
+  .card-primary > strong { margin-top: 38px; font-size: 30px; }
+  .card-secondary { width: 118px; height: 82px; }
+  .card-find { left: 0; bottom: 18px; }
+  .card-explore { right: 0; bottom: 5px; }
   .word-section { padding: 42px 16px 70px; }
   .section-heading h2 { font-size: 34px; }
   .word-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
