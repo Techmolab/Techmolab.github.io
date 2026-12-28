@@ -200,21 +200,28 @@ async function speakWord(word, button) {
   if (request !== speechRequest) return;
   if (!voices.length) {
     pronunciationStatus.lastElementChild.textContent =
-      "No speech voice is installed on this device. Enable an English text-to-speech voice in device settings.";
+      "No English woman’s voice is installed on this device. Add one in text-to-speech settings.";
+    button?.classList.remove("is-speaking");
+    return;
+  }
+
+  const femaleVoice = findFemaleEnglishVoice(voices);
+  if (!femaleVoice) {
+    pronunciationStatus.lastElementChild.textContent =
+      "No English woman’s voice is available. Add one in your device’s text-to-speech settings.";
     button?.classList.remove("is-speaking");
     return;
   }
 
   const utterance = new SpeechSynthesisUtterance(word);
   utterance.lang = "en-US";
-  utterance.rate = 0.86;
-  utterance.pitch = 1;
-  const englishVoice = voices.find((voice) => voice.lang.toLowerCase().startsWith("en"));
-  if (englishVoice) utterance.voice = englishVoice;
+  utterance.rate = 0.9;
+  utterance.pitch = 1.08;
+  utterance.voice = femaleVoice;
 
   utterance.onstart = () => {
     if (request !== speechRequest) return;
-    pronunciationStatus.lastElementChild.textContent = `Robot is saying: ${word}`;
+    pronunciationStatus.lastElementChild.textContent = `Woman’s voice is saying: ${word}`;
     button?.classList.add("is-speaking");
   };
   utterance.onend = () => {
@@ -230,6 +237,15 @@ async function speakWord(word, button) {
 
   pronunciationStatus.lastElementChild.textContent = `Speaking: ${word}`;
   synthesis.speak(utterance);
+}
+
+function findFemaleEnglishVoice(voices) {
+  const englishVoices = voices.filter((voice) => voice.lang.toLowerCase().startsWith("en"));
+  const femaleNames =
+    /\b(female|woman|samantha|victoria|karen|tessa|moira|fiona|serena|zira|jenny|aria|ava|allison|joanna|kendra|kimberly|salli|ivy|luna|nicky)\b|google.*english/i;
+  return englishVoices.find((voice) => voice.gender?.toLowerCase() === "female")
+    || englishVoices.find((voice) => femaleNames.test(voice.name))
+    || null;
 }
 
 function getSpeechVoices(synthesis) {
