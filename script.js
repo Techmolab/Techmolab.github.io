@@ -64,6 +64,9 @@ function renderWords(items) {
   wordCount.textContent = `${items.length} ${items.length === 1 ? "word" : "words"}`;
 
   items.forEach((entry, visibleIndex) => {
+    const item = document.createElement("article");
+    item.className = "word-card-item";
+
     const card = document.createElement("div");
     card.className = "word-card";
     card.setAttribute("role", "button");
@@ -121,13 +124,48 @@ function renderWords(items) {
     definition.className = "definition";
     definition.textContent = entry.definition;
 
+    const spellingRow = document.createElement("div");
+    spellingRow.className = "spelling-row";
+    spellingRow.appendChild(createLabel("Spelling", "definition-label"));
+    const spelling = document.createElement("span");
+    spelling.className = "spelling-value";
+    spelling.textContent = entry.word;
+    spellingRow.appendChild(spelling);
+
     const synonymsLabel = document.createElement("span");
     synonymsLabel.className = "definition-label";
     synonymsLabel.textContent = "Synonyms";
 
-    back.append(backHeader, backMeta, definitionLabel, definition, synonymsLabel, createSynonyms(entry.synonyms));
+    back.append(backHeader, backMeta, spellingRow, definitionLabel, definition, synonymsLabel, createSynonyms(entry.synonyms));
     inner.append(front, back);
     card.appendChild(inner);
+
+    const pronounceButton = document.createElement("button");
+    pronounceButton.className = "pronounce-button";
+    pronounceButton.type = "button";
+    pronounceButton.setAttribute("aria-label", `Pronounce ${entry.word}`);
+    pronounceButton.title = `Hear ${entry.word} pronounced`;
+    pronounceButton.innerHTML = `
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 8.5 12 6v12l-3-2.5H6a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"></path>
+        <path d="M15 9a4 4 0 0 1 0 6m2.5-8.5a7.5 7.5 0 0 1 0 11"></path>
+        <circle cx="18.5" cy="5.5" r="2.5"></circle>
+        <path d="M17.5 5.5h2m-1 0v1"></path>
+      </svg>
+    `;
+    pronounceButton.disabled = !("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window);
+    if (pronounceButton.disabled) pronounceButton.title = "Speech is not available in this browser";
+    pronounceButton.addEventListener("click", () => {
+      if (pronounceButton.disabled) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(entry.word);
+      utterance.lang = "en-US";
+      utterance.rate = 0.88;
+      utterance.pitch = 1.04;
+      const englishVoice = window.speechSynthesis.getVoices().find((voice) => voice.lang.startsWith("en"));
+      if (englishVoice) utterance.voice = englishVoice;
+      window.speechSynthesis.speak(utterance);
+    });
 
     const toggleCard = () => {
       const isFlipped = card.getAttribute("aria-pressed") !== "true";
@@ -145,7 +183,8 @@ function renderWords(items) {
       }
     });
 
-    wordGrid.appendChild(card);
+    item.append(card, pronounceButton);
+    wordGrid.appendChild(item);
   });
 }
 

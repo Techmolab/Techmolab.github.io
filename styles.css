@@ -1492,3 +1492,127 @@ footer {
   .word-grid { grid-template-columns: 1fr; }
   .word-card { height: 224px; }
 }
+
+/* Clear study-card backs and pronunciation controls */
+.word-card-item {
+  position: relative;
+  min-width: 0;
+}
+
+.word-card {
+  width: 100%;
+}
+
+.card-front,
+.card-back {
+  padding-bottom: 54px;
+}
+
+.card-back {
+  background: #f7f9fc;
+  border-color: #d7e0eb;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 12px 30px rgba(32, 48, 72, .12);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-theme="dark"] .card-back {
+  background: #222c3c;
+  border-color: #45536a;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 14px 32px rgba(0,0,0,.32);
+}
+
+.card-back .unit-label,
+.card-back .pos-label,
+.card-back .synonyms span {
+  background: #e8eef5;
+  border-color: #d6e0ea;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-theme="dark"] .card-back .unit-label,
+:root[data-theme="dark"] .card-back .pos-label,
+:root[data-theme="dark"] .card-back .synonyms span {
+  background: #303d51;
+  border-color: #48566d;
+  color: #e4ecf8;
+}
+
+.spelling-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--line);
+}
+
+.spelling-value {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.pronounce-button {
+  position: absolute;
+  z-index: 8;
+  right: 12px;
+  bottom: 12px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(126, 158, 190, .34);
+  border-radius: 50%;
+  background: #f7fbff;
+  color: #325270;
+  box-shadow: 0 5px 14px rgba(32, 62, 94, .12), inset 0 1px 0 #fff;
+  cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+:root[data-theme="dark"] .pronounce-button {
+  background: #303d51;
+  border-color: #5a6c85;
+  color: #e1f4ff;
+  box-shadow: 0 5px 14px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.08);
+}
+
+.pronounce-button svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pronounce-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #80bfd6;
+  box-shadow: 0 8px 18px rgba(62, 144, 177, .22), 0 0 0 3px rgba(94, 186, 215, .16);
+}
+
+.pronounce-button:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.pronounce-button:disabled {
+  cursor: not-allowed;
+  opacity: .48;
+}
+
+.flip-hint {
+  margin-left: 0;
+  margin-right: auto;
+  text-align: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pronounce-button { transition: none; }
+}
