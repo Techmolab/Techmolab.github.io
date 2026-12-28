@@ -3,9 +3,11 @@ const wordGrid = document.querySelector("#word-grid");
 const wordCount = document.querySelector("#word-count");
 const emptyState = document.querySelector("#empty-state");
 const themeToggle = document.querySelector("#theme-toggle");
+const pronunciationStatus = document.querySelector("#pronunciation-status");
 
 let words = [];
 let activeUnit = "all";
+let speechRequest = 0;
 
 function parseWords(text) {
   let unit = "Unit 9";
@@ -143,28 +145,22 @@ function renderWords(items) {
     const pronounceButton = document.createElement("button");
     pronounceButton.className = "pronounce-button";
     pronounceButton.type = "button";
-    pronounceButton.setAttribute("aria-label", `Pronounce ${entry.word}`);
-    pronounceButton.title = `Hear ${entry.word} pronounced`;
+    pronounceButton.setAttribute("aria-label", `Robot: say ${entry.word}`);
+    pronounceButton.title = `Hear the word ${entry.word}`;
     pronounceButton.innerHTML = `
       <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M9 8.5 12 6v12l-3-2.5H6a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"></path>
-        <path d="M15 9a4 4 0 0 1 0 6m2.5-8.5a7.5 7.5 0 0 1 0 11"></path>
-        <circle cx="18.5" cy="5.5" r="2.5"></circle>
-        <path d="M17.5 5.5h2m-1 0v1"></path>
+        <path d="M8 7.5V5.8A2.8 2.8 0 0 1 10.8 3h2.4A2.8 2.8 0 0 1 16 5.8v1.7"></path>
+        <rect x="4" y="7.5" width="16" height="12" rx="4"></rect>
+        <circle cx="9" cy="12.5" r="1"></circle>
+        <circle cx="15" cy="12.5" r="1"></circle>
+        <path d="M9 16h6M12 3V1"></path>
       </svg>
+      <span>Say word</span>
     `;
     pronounceButton.disabled = !("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window);
     if (pronounceButton.disabled) pronounceButton.title = "Speech is not available in this browser";
     pronounceButton.addEventListener("click", () => {
-      if (pronounceButton.disabled) return;
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(entry.word);
-      utterance.lang = "en-US";
-      utterance.rate = 0.88;
-      utterance.pitch = 1.04;
-      const englishVoice = window.speechSynthesis.getVoices().find((voice) => voice.lang.startsWith("en"));
-      if (englishVoice) utterance.voice = englishVoice;
-      window.speechSynthesis.speak(utterance);
+      speakWord(entry.word, pronounceButton);
     });
 
     const toggleCard = () => {
@@ -173,6 +169,7 @@ function renderWords(items) {
       card.setAttribute("aria-label", `${entry.word}. Show ${isFlipped ? "word" : "definition"}`);
       front.setAttribute("aria-hidden", String(isFlipped));
       back.setAttribute("aria-hidden", String(!isFlipped));
+      speakWord(entry.word);
     };
 
     card.addEventListener("click", toggleCard);
@@ -185,6 +182,73 @@ function renderWords(items) {
 
     item.append(card, pronounceButton);
     wordGrid.appendChild(item);
+  });
+}
+
+async function speakWord(word, button) {
+  if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+    pronunciationStatus.lastElementChild.textContent = "Speech is not supported in this browser.";
+    return;
+  }
+
+  const request = ++speechRequest;
+  const synthesis = window.speechSynthesis;
+  synthesis.cancel();
+
+  pronunciationStatus.lastElementChild.textContent = `Getting a voice ready for: ${word}`;
+  const voices = await getSpeechVoices(synthesis);
+  if (request !== speechRequest) return;
+  if (!voices.length) {
+    pronunciationStatus.lastElementChild.textContent =
+      "No speech voice is installed on this device. Enable an English text-to-speech voice in device settings.";
+    button?.classList.remove("is-speaking");
+    return;
+  }
+
+  const utterance = new SpeechSynthesisUtterance(word);
+  utterance.lang = "en-US";
+  utterance.rate = 0.86;
+  utterance.pitch = 1;
+  const englishVoice = voices.find((voice) => voice.lang.toLowerCase().startsWith("en"));
+  if (englishVoice) utterance.voice = englishVoice;
+
+  utterance.onstart = () => {
+    if (request !== speechRequest) return;
+    pronunciationStatus.lastElementChild.textContent = `Robot is saying: ${word}`;
+    button?.classList.add("is-speaking");
+  };
+  utterance.onend = () => {
+    if (request !== speechRequest) return;
+    pronunciationStatus.lastElementChild.textContent = `Finished saying: ${word}`;
+    button?.classList.remove("is-speaking");
+  };
+  utterance.onerror = (event) => {
+    if (request !== speechRequest) return;
+    pronunciationStatus.lastElementChild.textContent = `Could not say "${word}": ${event.error}.`;
+    button?.classList.remove("is-speaking");
+  };
+
+  pronunciationStatus.lastElementChild.textContent = `Speaking: ${word}`;
+  synthesis.speak(utterance);
+}
+
+function getSpeechVoices(synthesis) {
+  const voices = synthesis.getVoices();
+  if (voices.length) return Promise.resolve(voices);
+
+  return new Promise((resolve) => {
+    const finish = (availableVoices) => {
+      synthesis.removeEventListener("voiceschanged", handleVoicesChanged);
+      clearTimeout(timeout);
+      resolve(availableVoices);
+    };
+    const handleVoicesChanged = () => {
+      const availableVoices = synthesis.getVoices();
+      if (availableVoices.length) finish(availableVoices);
+    };
+    const timeout = setTimeout(() => finish(synthesis.getVoices()), 1500);
+
+    synthesis.addEventListener("voiceschanged", handleVoicesChanged);
   });
 }
 
