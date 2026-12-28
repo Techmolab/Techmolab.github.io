@@ -6,6 +6,11 @@
     <meta name="description" content="A searchable list of vocabulary synonyms." />
     <title>Interchange 3C — Synonyms</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%231d3028'/%3E%3Ctext x='32' y='40' fill='%23f5f1e8' font-family='Arial' font-size='22' font-weight='700' text-anchor='middle'%3EI3%3C/text%3E%3C/svg%3E" />
+    <script>
+      const savedTheme = localStorage.getItem("interchange-theme");
+      document.documentElement.dataset.theme =
+        savedTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    </script>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -15,6 +20,16 @@
         <span class="brand-name">Interchange 3C</span>
       </a>
       <span class="unit-badge">Term 30 · Units 9–10</span>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+        <svg class="theme-icon icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.7 8.7 0 1 0 20.2 15.4Z"></path>
+        </svg>
+        <svg class="theme-icon icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+        </svg>
+        <span>Theme</span>
+      </button>
     </header>
 
     <main id="top">
@@ -77,9 +92,10 @@
 
     <footer>
       <p>© 2027 Interchange 3C · All rights reserved</p>
-      <a href="#top">Back to top ↑</a>
+      <a class="contact-email" href="mailto:techmolab@proton.me">techmolab@proton.me</a>
     </footer>
 
+    <script src="definitions.js"></script>
     <script src="script.js"></script>
   </body>
 </html>

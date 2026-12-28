@@ -2,6 +2,7 @@ const searchInput = document.querySelector("#search");
 const wordGrid = document.querySelector("#word-grid");
 const wordCount = document.querySelector("#word-count");
 const emptyState = document.querySelector("#empty-state");
+const themeToggle = document.querySelector("#theme-toggle");
 
 let words = [];
 let activeUnit = "all";
@@ -20,21 +21,41 @@ function parseWords(text) {
       }
 
       const separator = line.indexOf("=");
-      if (separator === -1) {
-        return { word: line, synonyms: [], unit };
-      }
+      const word = (separator === -1 ? line : line.slice(0, separator)).trim();
+      const metadata = window.WORD_METADATA[word];
+      if (!metadata) throw new Error(`Missing definition metadata for "${word}"`);
 
       return {
-        word: line.slice(0, separator).trim(),
-        synonyms: line
-          .slice(separator + 1)
-          .split("=")
-          .map((item) => item.trim())
-          .filter(Boolean),
+        index: 0,
+        word,
+        synonyms: separator === -1
+          ? []
+          : line.slice(separator + 1).split("=").map((item) => item.trim()).filter(Boolean),
         unit,
+        partOfSpeech: metadata[0],
+        definition: metadata[1],
       };
     })
-    .filter(Boolean);
+    .filter(Boolean)
+    .map((entry, index) => ({ ...entry, index: index + 1 }));
+}
+
+function createSynonyms(synonyms) {
+  const container = document.createElement("div");
+  container.className = "synonyms";
+
+  if (!synonyms.length) {
+    container.textContent = "No synonyms listed";
+    return container;
+  }
+
+  synonyms.forEach((synonym) => {
+    const chip = document.createElement("span");
+    chip.textContent = synonym;
+    container.appendChild(chip);
+  });
+
+  return container;
 }
 
 function renderWords(items) {
@@ -42,78 +63,152 @@ function renderWords(items) {
   emptyState.hidden = items.length > 0;
   wordCount.textContent = `${items.length} ${items.length === 1 ? "word" : "words"}`;
 
-  items.forEach(({ word, synonyms, unit }) => {
-    const card = document.createElement("article");
+  items.forEach((entry, visibleIndex) => {
+    const card = document.createElement("div");
     card.className = "word-card";
+    card.setAttribute("role", "button");
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("aria-pressed", "false");
+    card.setAttribute("aria-label", `${entry.word}. Show definition`);
 
-    const title = document.createElement("strong");
-    title.textContent = word;
-    card.appendChild(title);
+    const inner = document.createElement("div");
+    inner.className = "card-inner";
 
-    const synonymText = document.createElement("div");
-    synonymText.className = "synonyms";
+    const front = document.createElement("div");
+    front.className = "card-face card-front";
+    front.setAttribute("aria-hidden", "false");
 
-    if (synonyms.length) {
-      synonyms.forEach((synonym) => {
-        const chip = document.createElement("span");
-        chip.textContent = synonym;
-        synonymText.appendChild(chip);
-      });
-    } else {
-      synonymText.textContent = "No synonyms listed";
+    const frontHeader = document.createElement("div");
+    frontHeader.className = "card-labels";
+    frontHeader.appendChild(createLabel(entry.partOfSpeech, "pos-label"));
+    frontHeader.appendChild(createLabel(entry.unit, "unit-label"));
+
+    const frontTitle = document.createElement("div");
+    frontTitle.className = "word-title";
+    frontTitle.appendChild(createLabel(`${entry.index}.`, "word-index"));
+    const frontWord = document.createElement("strong");
+    frontWord.textContent = entry.word;
+    frontTitle.appendChild(frontWord);
+
+    front.append(frontHeader, frontTitle, createSynonyms(entry.synonyms));
+    if (visibleIndex === 0) {
+      const hint = document.createElement("span");
+      hint.className = "flip-hint";
+      hint.textContent = "↻ Tap to flip";
+      front.appendChild(hint);
     }
 
-    card.appendChild(synonymText);
+    const back = document.createElement("div");
+    back.className = "card-face card-back";
+    back.setAttribute("aria-hidden", "true");
 
-    const unitLabel = document.createElement("span");
-    unitLabel.className = "unit-label";
-    unitLabel.textContent = unit;
-    card.appendChild(unitLabel);
+    const backHeader = document.createElement("div");
+    backHeader.className = "back-heading";
+    backHeader.appendChild(createLabel(`${entry.index}.`, "word-index"));
+    const backWord = document.createElement("strong");
+    backWord.textContent = entry.word;
+    backHeader.appendChild(backWord);
+
+    const backMeta = document.createElement("div");
+    backMeta.className = "card-labels back-labels";
+    backMeta.appendChild(createLabel(entry.partOfSpeech, "pos-label"));
+    backMeta.appendChild(createLabel(entry.unit, "unit-label"));
+
+    const definitionLabel = document.createElement("span");
+    definitionLabel.className = "definition-label";
+    definitionLabel.textContent = "Definition";
+    const definition = document.createElement("p");
+    definition.className = "definition";
+    definition.textContent = entry.definition;
+
+    const synonymsLabel = document.createElement("span");
+    synonymsLabel.className = "definition-label";
+    synonymsLabel.textContent = "Synonyms";
+
+    back.append(backHeader, backMeta, definitionLabel, definition, synonymsLabel, createSynonyms(entry.synonyms));
+    inner.append(front, back);
+    card.appendChild(inner);
+
+    const toggleCard = () => {
+      const isFlipped = card.getAttribute("aria-pressed") !== "true";
+      card.setAttribute("aria-pressed", String(isFlipped));
+      card.setAttribute("aria-label", `${entry.word}. Show ${isFlipped ? "word" : "definition"}`);
+      front.setAttribute("aria-hidden", String(isFlipped));
+      back.setAttribute("aria-hidden", String(!isFlipped));
+    };
+
+    card.addEventListener("click", toggleCard);
+    card.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        toggleCard();
+      }
+    });
+
     wordGrid.appendChild(card);
   });
 }
 
-async function loadWords() {
-  try {
-    const response = await fetch("./synonyms");
-    if (!response.ok) throw new Error("Could not load synonyms");
-    words = parseWords(await response.text());
-    renderWords(words);
-  } catch (error) {
-    wordCount.textContent = "Unable to load words";
-    emptyState.hidden = false;
-    emptyState.textContent = "The synonym list could not be loaded.";
-  }
+function createLabel(text, className) {
+  const label = document.createElement("span");
+  label.className = className;
+  label.textContent = text;
+  return label;
 }
 
-searchInput.addEventListener("input", () => {
-  renderCurrentWords();
-});
+function renderCurrentWords() {
+  const query = searchInput.value.trim().toLowerCase();
+  const matches = words.filter(({ word, synonyms, unit, definition }) => {
+    const matchesUnit = activeUnit === "all" || unit === activeUnit;
+    const searchableText = [word, ...synonyms, definition];
+    const matchesSearch = searchableText.some((item) => item.toLowerCase().includes(query));
+    return matchesUnit && matchesSearch;
+  });
+  renderWords(matches);
+}
+
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const isDark = theme === "dark";
+  themeToggle.setAttribute("aria-pressed", String(isDark));
+  themeToggle.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} mode`);
+  themeToggle.querySelector("span").textContent = isDark ? "Light" : "Dark";
+}
+
+searchInput.addEventListener("input", renderCurrentWords);
 
 document.querySelectorAll(".unit-button").forEach((button) => {
   button.addEventListener("click", () => {
     activeUnit = button.dataset.unit;
-
     document.querySelectorAll(".unit-button").forEach((item) => {
       const isActive = item === button;
       item.classList.toggle("active", isActive);
       item.setAttribute("aria-pressed", String(isActive));
     });
-
     renderCurrentWords();
   });
 });
 
-function renderCurrentWords() {
-  const query = searchInput.value.trim().toLowerCase();
-  const matches = words.filter(({ word, synonyms, unit }) => {
-    const matchesUnit = activeUnit === "all" || unit === activeUnit;
-    const matchesSearch = [word, ...synonyms].some((item) =>
-      item.toLowerCase().includes(query)
-    );
-    return matchesUnit && matchesSearch;
-  });
-  renderWords(matches);
+themeToggle.addEventListener("click", () => {
+  const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  localStorage.setItem("interchange-theme", nextTheme);
+  setTheme(nextTheme);
+});
+
+setTheme(document.documentElement.dataset.theme);
+
+async function loadWords() {
+  try {
+    const response = await fetch("./synonyms");
+    if (!response.ok) throw new Error(`Could not load synonyms (${response.status})`);
+    words = parseWords(await response.text());
+    renderWords(words);
+  } catch (error) {
+    console.error("Could not load the vocabulary list:", error);
+    wordCount.textContent = "Unable to load words";
+    emptyState.hidden = false;
+    emptyState.textContent = error.message;
+  }
 }
 
 loadWords();
